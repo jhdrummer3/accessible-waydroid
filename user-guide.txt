@@ -1,0 +1,607 @@
+Waydroid: Android on your Sona computer
+=======================================
+
+Written 5 December 2026, for a Sona computer set up with
+install-android.sh. It works the same on other NixOS computers, except
+for the parts about Sona's menu and keys.
+
+Waydroid runs a whole Android 17 system inside your computer. No
+phone is needed. Android opens in its own window on the desktop. Its
+apps, settings and accounts stay on this computer between uses, the
+same way a phone keeps them when you turn it off.
+
+Inside the Android window, BackTalk is the screen reader. BackTalk is
+a free copy of Google's TalkBack, and eSpeak is its voice. Your
+desktop screen reader, Linda or Orca, cannot read inside the Android
+window, so BackTalk does the talking
+there. Everywhere else, your screen reader works as usual.
+
+How to read this file
+- Each part starts with a line that begins with the word Part.
+- Commands are on lines of their own, indented by four spaces. Type
+  them in a terminal exactly as shown, then press Enter.
+- To open a terminal, press Ctrl+Alt+T.
+- Commands that start with sudo ask for your password.
+- For day-to-day use you only need two commands: android-start and
+  android-stop.
+
+The parts
+Part 1: Turning Android on (power on)
+Part 2: Turning Android off (power off)
+Part 3: Restarting Android
+Part 4: Moving between Android and the desktop
+Part 5: BackTalk keys
+Part 6: Keys that Sona keeps for itself
+Part 7: Apps: install, open, list and remove
+Part 8: Checking on Android
+Part 9: Putting this file on a USB drive
+Part 10: USB drives and Android
+Part 11: Updating and repairing Android
+Part 12: When something goes wrong
+Part 13: Every Waydroid command, A to Z
+Part 14: Taking Android off the computer
+Part 15: What has been tested
+
+
+Part 1: Turning Android on (power on)
+
+From the Sona Main Menu:
+1. Tap the Windows key, or press Alt+F1. The Sona Main Menu opens.
+2. Go to Programs. Android is in System Tools, or under A if your
+   programs are one list from A to Z.
+3. Press Enter on Android.
+
+The menu has two entries that sound alike: Android and Waydroid.
+Choose Android. Waydroid is Waydroid's own starter, and it is not set
+up for Sona's desktop.
+
+Or from a terminal:
+
+    android-start
+
+What you hear:
+- "Starting Android. This takes about a minute."
+- A window opens, and Android fills it.
+- About a minute later: "Android is ready."
+- From then on, BackTalk talks while the Android window is in front.
+
+If you start Android from a terminal, that terminal stays busy until
+Android is turned off. Its prompt does not come back before then. For
+other commands, open a second terminal with Ctrl+Alt+T, or a new tab
+in the same terminal with Ctrl+Shift+T.
+
+If Android is already on, android-start only says "Android is already
+open." It never starts a second copy.
+
+
+Part 2: Turning Android off (power off)
+
+Either of these turns Android off completely:
+
+- In any terminal, type:
+
+    android-stop
+
+  You hear "Android is stopped."
+
+- Or bring the Android window to the front and press Alt+F4. Closing
+  the window turns Android off too.
+
+Don't use the Power off button inside Android. It is meant for
+phones. Here, use android-stop.
+
+Shutting down or restarting the computer also turns Android off. It
+is still a good habit to type android-stop first.
+
+After android-stop, a small Waydroid service, called
+waydroid-container, keeps running in the background. It waits for the
+next android-start and uses almost nothing. Leave it alone.
+
+
+Part 3: Restarting Android
+
+Type:
+
+    android-stop
+
+Wait until you hear "Android is stopped." Then type:
+
+    android-start
+
+If Android is stuck and that does not help, restart the background
+service too. Type these three, one at a time:
+
+    android-stop
+    sudo systemctl restart waydroid-container
+    android-start
+
+
+Part 4: Moving between Android and the desktop
+
+- Alt+Tab moves between open windows, the same as for any program.
+  Your keys go to Android only while the Android window is in front.
+- When you Alt+Tab away, Android keeps running. BackTalk may still
+  speak, for example when a notification arrives.
+- Alt+F4 in the Android window turns Android off. Only press it when
+  you mean to.
+- Sound from Android comes out of the computer's speakers. The
+  computer's own volume controls work as usual.
+- The Android window is 1280 by 800, the shape of a tablet turned
+  sideways.
+
+Simple keys that work on most Android screens, with or without
+BackTalk: Tab and Shift+Tab move between buttons and boxes, the arrow
+keys move in lists, and Enter presses the button you are on.
+
+
+Part 5: BackTalk keys
+
+BackTalk's main key is called the Action key. On your keyboard it is
+the Windows key, between the left Ctrl key and the left Alt key. In
+this list, Action means hold down the Windows key.
+
+Where it says "Action+R, then T", press Action+R, then press T.
+
+This is BackTalk's enhanced keymap, the one BackTalk starts with. To
+check which keymap you have, open BackTalk's settings (Action+O, then
+S), choose Keyboard shortcuts, then Choose a keymap.
+
+To hear the full list inside Android at any time, press
+Action+Shift+Slash. To practice keys, press Action+0.
+
+Two of these keys clash with Sona: Action+Space and a tap of Action
+by itself. Part 6 explains, and how to fix it.
+
+Moving around
+- Action+Right Arrow: next item.
+- Action+Left Arrow: previous item.
+- Action+Ctrl+Left Arrow: first item on the screen.
+- Action+Ctrl+Right Arrow: last item on the screen.
+- Action+Shift+Right Arrow or Action+Shift+Left Arrow: choose a
+  reading control, such as characters, words, lines or headings.
+- Action+Down Arrow: move forward by the chosen reading control.
+- Action+Up Arrow: move back by the chosen reading control.
+- Action+Shift+Down Arrow or Action+Shift+Up Arrow: change the
+  chosen reading control's setting down or up.
+- Action+Alt+Ctrl+Down Arrow or Up Arrow: next or previous window,
+  such as the app, the notifications or the taskbar.
+- Action+Alt+Ctrl+Right Arrow or Left Arrow: next or previous
+  container. Use it to get out of a long list.
+
+Doing things
+- Action+Space: click (press) the item. Clashes with Sona, see Part 6.
+- Action+Shift+Space: long press.
+- Action+Ctrl+Space: double click.
+- Action+Ctrl+A: show the actions for this item.
+- Action+Ctrl+M: open the BackTalk menu.
+- Ctrl by itself: stop speaking.
+
+Android's own keys
+- Action+H: the Home screen.
+- Action+Escape: go back.
+- Action+Tab: recent apps.
+- Action+N: notifications.
+- A tap of Action by itself: the app list. Clashes with Sona, see
+  Part 6.
+
+Reading
+- Action+Ctrl+Shift+R: read everything from the top.
+- Action+Ctrl+R: read from the item you are on.
+- Action+Ctrl+Slash: search for text on the screen.
+- Action+R, then T: say the title of the screen.
+- Action+R, then S: give an overview of the screen.
+- Action+R, then D: say the time and date.
+- Action+R, then B: say the battery level.
+- Action+R, then C: say the current letter phonetically (alpha,
+  bravo...).
+- Action+R, then F: describe the text formatting.
+- Action+R, then I: describe the image you are on.
+- Action+R, then L: read a link's web address.
+- Action+R, then U: read the web page's address.
+- Action+R, then R: put the BackTalk focus back on the current item
+  and read it.
+
+Text
+- Action+Shift+S: start or stop selecting text.
+- Action+Ctrl+C: copy the last thing BackTalk said.
+- Action+Ctrl+2: change what is spoken as you type.
+- Action+Ctrl+P: change how much punctuation is spoken.
+- Action+Ctrl+L: language options.
+
+Speech and sound
+These need a keyboard with volume keys.
+- Action+Volume Up or Volume Down: BackTalk's speech volume.
+- Action+Ctrl+Volume Up or Volume Down: speech speed.
+- Action+Shift+Volume Up or Volume Down: voice pitch.
+- Action+Mute: turn BackTalk's speech off or on.
+- Action+Ctrl+Shift+Backslash: put the speech settings back to normal.
+- Action+Shift+E: turn BackTalk's sounds off or on.
+
+Lists of things on the screen
+- Action+Ctrl+H: headings.
+- Action+Ctrl+K: links.
+- Action+Ctrl+F: controls.
+- Action+Ctrl+T: tables.
+- Action+Ctrl+D: landmarks.
+
+Settings, help and more
+- Action+O, then S: open BackTalk's settings.
+- Action+O, then T: open the text-to-speech (voice) settings.
+- Action+O, then I: report a problem with BackTalk.
+- Action+Shift+Slash: list every BackTalk key.
+- Action+0: the practice screen.
+- Action+Shift+0: the BackTalk tutorial.
+- Action+Backslash: voice commands.
+- Action+Ctrl+Enter: play or pause music or video.
+- Action+Shift+Escape: send the next key straight to Android instead
+  of to BackTalk.
+- Action+Brightness Up: hide or show the screen picture.
+- Action+Ctrl+Shift+O: braille on-screen overlay on or off.
+- Action+Ctrl+Shift+G: contracted braille on or off.
+
+Browse mode, for web pages
+Browse mode lets single letters jump around a web page. It is turned
+on and off with a double tap of Action. On Sona, each tap of the
+Windows key also opens or closes the Sona Main Menu, so see Part 6.
+When browse mode is on:
+- H: next heading. 1 to 6: next heading at that level.
+- K: next link. V: next visited link. U: next unvisited link.
+- B: next button. F: next control or form field. E: next edit box.
+- X: next checkbox. C: next combo box. R: next radio button.
+- D: next landmark. G: next graphic. T: next table.
+- L: next list. I: next list item.
+- Add Shift to any of these to go backward.
+- Up and Down Arrow move by line. Left and Right Arrow move by
+  letter. Ctrl+Left and Ctrl+Right move by word.
+- In a table: Ctrl+Alt+C says the column header, Ctrl+Alt+R says the
+  row header, Ctrl+Alt+Home and Ctrl+Alt+End go to the start and end
+  of the table. Ctrl+Alt+Arrow keys move by cell, but Sona keeps
+  those keys, see Part 6.
+- When you go into a text box, browse mode turns off by itself so you
+  can type, and back on when you leave.
+
+
+Part 6: Keys that Sona keeps for itself
+
+Sona's desktop catches some keys before Android gets them. While the
+Android window is in front (other desktops have their own keys):
+
+- Windows+Space opens the Sona Main Menu. In BackTalk it is the click
+  key (Action+Space).
+- A tap of the Windows key by itself opens the Sona Main Menu. In
+  BackTalk a tap opens the app list, and a double tap turns browse
+  mode on or off.
+- Ctrl+Alt+Arrow keys switch desktop workspaces. In BackTalk's browse
+  mode they move around tables by cell.
+- Ctrl+Alt+Shift+Arrow keys move a window to another workspace. In
+  browse mode they jump to the edges of a table row or column.
+
+Until you fix the click key, use Tab to get to a button and Enter to
+press it.
+
+The fix: give those BackTalk commands new keys.
+1. In Android, press Action+O, then S, to open BackTalk's settings.
+2. Choose Keyboard shortcuts.
+3. Choose the command, for example Perform click, or Turn browse mode
+   on or off.
+4. Press the new keys. For Perform click, Action+Enter is free.
+
+BackTalk also has an older keymap that uses Alt instead of the
+Windows key. Don't switch to it: it clashes with more Sona keys.
+Alt+Space opens the desktop's window menu, Ctrl+Alt+N restarts Linda,
+Ctrl+Alt+L locks the screen, Ctrl+Alt+H runs Sona's support key, and
+Ctrl+Alt+Arrow keys switch workspaces.
+
+
+Part 7: Apps: install, open, list and remove
+
+These work while Android is on, without sudo. Type them in a second
+terminal (see Part 1).
+
+Most of them need an app's package name, not its everyday name. For
+example, the eSpeak voice's package name is com.reecedunn.espeak and
+BackTalk's is com.android.talkback.
+
+List every app, with its name and package name:
+
+    waydroid app list
+
+That list is long. To read it in Pluma instead:
+
+    waydroid app list > ~/Desktop/android-apps.txt
+    pluma ~/Desktop/android-apps.txt
+
+Each app has a line starting "Name:" and then a line starting
+"packageName:".
+
+Install an app from an APK file (put the real file name in):
+
+    waydroid app install ~/Downloads/app-name.apk
+
+Open an app in the Android window:
+
+    waydroid app launch com.reecedunn.espeak
+
+Remove (uninstall) an app:
+
+    waydroid app remove com.example.app
+
+You can also install and remove apps inside Android, the same as on a
+phone: the Play Store, F-Droid or Android's Settings.
+
+Google Play: open the Play Store in Android and sign in with your
+Google account. If it says this device is not certified, see the
+Google Play part of README.md.
+
+
+Part 8: Checking on Android
+
+Is Android on?
+
+    waydroid status
+
+It says "Session: RUNNING" when Android is on, and "Session: STOPPED"
+when it is off.
+
+Has Android finished starting? This says 1 when it has:
+
+    waydroid prop get sys.boot_completed
+
+Which Android version is it?
+
+    waydroid prop get ro.build.version.release
+
+
+Part 9: Putting this file on a USB drive
+
+1. Plug the USB drive in and wait a few seconds.
+
+2. Find the drive. Type:
+
+    lsblk -o NAME,SIZE,TRAN,LABEL,MOUNTPOINTS
+
+   This lists every drive, one per line. Your USB drive is the line
+   with the word usb, for example "sdb 14.9G usb". Under it is a
+   line for its part, for example "sdb1", with the drive's name. If
+   that line ends with a folder starting /run/media/, the drive is
+   already open: skip step 3.
+
+   Below, sdb and sdb1 are examples. Use what your list says.
+
+3. Open the drive. Type:
+
+    udisksctl mount -b /dev/sdb1
+
+   It answers something like "Mounted /dev/sdb1 at
+   /run/media/yourname/KINGSTON". That last part is the drive's
+   folder. In the commands below, $USER stands for your user name:
+   type it just as shown.
+
+4. Copy this guide to the drive. Put your drive's name in place of
+   KINGSTON. If the guide is on your Desktop, called
+   Waydroid - read me.txt:
+
+    cp ~/Desktop/"Waydroid - read me.txt" /run/media/$USER/KINGSTON/
+
+   If it is user-guide.txt in the installer's folder:
+
+    cp ~/Downloads/accessible-waydroid/user-guide.txt /run/media/$USER/KINGSTON/
+
+   Tip: ls /run/media/$USER says the drive's name. If the name has
+   spaces, put the whole folder in quotes, like
+   "/run/media/$USER/MY DRIVE/".
+
+   To copy all the read-me files on your Desktop at once:
+
+    cp ~/Desktop/*.txt /run/media/$USER/KINGSTON/
+
+5. Check it is there:
+
+    ls /run/media/$USER/KINGSTON
+
+6. Make it safe to unplug. Type these two, one at a time:
+
+    udisksctl unmount -b /dev/sdb1
+    udisksctl power-off -b /dev/sdb
+
+   The first says "Unmounted /dev/sdb1." When the second finishes,
+   you can unplug the drive.
+
+If unmount says the drive is busy, close any window or terminal that
+is still in the drive's folder (type cd to leave it), then try again.
+
+The file manager way: in Caja, select the file and press Ctrl+C. Press
+Ctrl+L, type the drive's folder, for example
+/run/media/yourname/KINGSTON, and press Enter. Then press Ctrl+V.
+Use step 6 to make it safe to unplug.
+
+
+Part 10: USB drives and Android
+
+Android in the window cannot see USB drives by itself. Use the
+computer to pass things across. Open the drive first, as in Part 9.
+
+Install an app (APK file) straight from a USB drive:
+
+    waydroid app install "/run/media/$USER/KINGSTON/app-name.apk"
+
+Other files, such as music, books or documents: Android's own
+storage, the one Android apps call internal storage, is a protected
+folder on the computer:
+
+    ~/.local/share/waydroid/data/media/0
+
+Its Download folder is the easiest place to use. Copying in needs
+sudo. This copies a file in, then hands it over to Android:
+
+    sudo cp "/run/media/$USER/KINGSTON/book.epub" ~/.local/share/waydroid/data/media/0/Download/
+    sudo chown 1023:1023 ~/.local/share/waydroid/data/media/0/Download/book.epub
+
+Then restart Android (Part 3) so its apps notice the new file.
+
+Copy a file from Android's Download folder to the USB drive:
+
+    sudo cp ~/.local/share/waydroid/data/media/0/Download/book.epub "/run/media/$USER/KINGSTON/"
+
+The copying into Android has not been tested yet. See Part 15.
+
+
+Part 11: Updating and repairing Android
+
+Apps update inside Android, from the Play Store or F-Droid, the same
+as on a phone.
+
+Android itself comes from the WayDroid-ATV project. To check for a
+new version and install it:
+
+    android-stop
+    sudo waydroid upgrade
+    android-start
+
+If there is a new version, it downloads it, about 1.7 gigabytes.
+Your apps and settings are kept.
+
+To repair the setup, run the installer again. It skips the steps that
+are already done and fixes the rest. It also installs eSpeak and
+BackTalk again if they are missing, and turns BackTalk on:
+
+In the folder with install-android.sh, for example:
+
+    cd ~/Downloads/accessible-waydroid
+    sudo bash install-android.sh
+
+
+Part 12: When something goes wrong
+
+Android does not start, or says it could not open its window.
+The reasons are in two files. Open them in Pluma:
+
+    pluma $XDG_RUNTIME_DIR/android-weston.log
+    pluma $XDG_RUNTIME_DIR/android-session.log
+
+BackTalk is silent.
+- Check that the Android window is in front (Alt+Tab).
+- Restart Android (Part 3).
+- If it is still silent, run the installer again (Part 11).
+
+Android stops answering after sitting unused.
+Waydroid may pause Android to save power. Press a key in the Android
+window. If that does not wake it, type:
+
+    sudo waydroid container unfreeze
+
+A BackTalk key does nothing, or opens a Sona window instead.
+See Part 6.
+
+Waydroid's own log. It keeps going until you press Ctrl+C:
+
+    waydroid log
+
+Android's detailed log. Long, but useful when asking for help. This
+saves it to a file on the Desktop:
+
+    sudo waydroid logcat -d > ~/Desktop/android-log.txt
+
+When you ask someone for help, send them android-log.txt.
+
+
+Part 13: Every Waydroid command, A to Z
+
+Sona's two commands, the ones you need day to day:
+- android-start: turn Android on and open its window.
+- android-stop: turn Android off and close its window.
+
+Waydroid's own commands. The ones marked "needs sudo" must be typed
+with sudo in front, and ask for your password. Words in capitals are
+what you fill in.
+
+- waydroid adb connect: connect adb, Android's developer tool, so
+  that adb install, adb push and adb shell work. Not tested fully
+  yet.
+- waydroid adb disconnect: disconnect adb.
+- waydroid app install FILE: install an app from an APK file.
+- waydroid app intent ACTION ADDRESS: send Android a request, for
+  example to open a web page:
+      waydroid app intent android.intent.action.VIEW https://example.com
+- waydroid app launch PACKAGE: open an app.
+- waydroid app list: list the apps.
+- waydroid app remove PACKAGE: uninstall an app.
+- waydroid bugreport: collect logs into a file for Waydroid's makers.
+  It asks questions as it goes.
+- waydroid container freeze: pause Android. Needs sudo.
+- waydroid container restart: restart the background container.
+  Needs sudo. Type android-stop first, and android-start after.
+- waydroid container start: start the background container. Needs
+  sudo. The computer does this by itself at start-up.
+- waydroid container stop: stop the background container. Needs
+  sudo.
+- waydroid container unfreeze: wake a paused Android. Needs sudo.
+- waydroid first-launch: Waydroid's own starter. Typing waydroid by
+  itself does the same. Don't use it on Sona; use android-start.
+- waydroid init: set up Waydroid and download Android. Needs sudo.
+  The installer already did this, so you don't need it.
+- waydroid log: follow Waydroid's log. Ctrl+C stops it. Add -c to
+  empty the log first.
+- waydroid logcat: Android's own detailed log. Needs sudo. Ctrl+C
+  stops it. Add -d to print what is there so far and stop.
+- waydroid prop get NAME: read an Android setting (Part 8).
+- waydroid prop set NAME VALUE: change a Waydroid setting. For
+  experts; most need a restart.
+- waydroid session start: start Android without a window. Use
+  android-start instead.
+- waydroid session stop: turn Android off but leave its empty window
+  open. android-stop does both.
+- waydroid shell: a command line inside Android, with full control.
+  Needs sudo. Type exit to leave. For experts.
+- waydroid show-full-ui: show Android. android-start runs this inside
+  its window; don't run it by itself.
+- waydroid status: is Android on (Part 8).
+- waydroid upgrade: update Android (Part 11). Needs sudo.
+- waydroid --help: Waydroid's own help. Also works after any command,
+  for example waydroid app --help.
+- waydroid --version: which Waydroid version this is (1.6.3 when
+  this was written).
+
+
+Part 14: Taking Android off the computer
+
+This deletes Android with all its apps, files and accounts.
+
+1. Open the system settings file:
+
+    sudo pluma /etc/nixos/configuration.nix
+
+   Find the line ./waydroid.nix, delete it, save with Ctrl+S, and
+   close Pluma.
+
+2. Rebuild the system. On Sona:
+
+    sudo nixos-rebuild switch --flake /etc/nixos#sona
+
+   On other NixOS computers:
+
+    sudo nixos-rebuild switch
+
+3. Delete Android and everything in it:
+
+    sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix
+
+To put it back later, run the installer again (Part 11).
+
+
+Part 15: What has been tested
+
+Tested on 5 December 2026, on a Sona computer with Intel graphics
+and Linux 7.3: installing, Android 17 starting in its window, eSpeak
+and BackTalk installing, BackTalk turning on with eSpeak's voice, and
+Android's sound playing.
+
+Not tested yet:
+- The BackTalk keys in Part 5 and the clashes in Part 6. They come
+  from BackTalk's own program code and tutorial, checked against
+  Sona's keyboard shortcuts.
+- Giving BackTalk commands new keys (Part 6).
+- Signing in to Google Play.
+- Copying files into Android (Part 10).
+- adb.
+- Updating Android with waydroid upgrade.

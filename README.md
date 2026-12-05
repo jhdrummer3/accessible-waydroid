@@ -48,6 +48,15 @@ If you do not want any Google apps, use this instead:
 - While the Android window has the keyboard, BackTalk talks. Tab, the arrow
   keys and Enter move around most Android screens. BackTalk's own keyboard
   shortcuts are in its settings, under Keyboard shortcuts.
+- BackTalk's main key is the Windows key, which BackTalk calls Action. On
+  Sona, Windows+Space and a tap of the Windows key open the Sona Main Menu,
+  so BackTalk's click key (Action+Space) does not reach Android. Use Tab and
+  Enter, or give "Perform click" new keys, such as Action+Enter, in
+  BackTalk's Keyboard shortcuts settings.
+
+[user-guide.txt](user-guide.txt) explains every command: turning Android on
+and off, BackTalk's keys, apps, updates, USB drives, and what to do when
+something goes wrong.
 
 ## Google Play
 
