@@ -29,7 +29,7 @@ let
       export XDG_RUNTIME_DIR="$runtime"
       export WAYLAND_DISPLAY=waydroid
 
-      if pgrep -u "$(id -u)" -f "weston.*--socket=waydroid" >/dev/null; then
+      if pgrep -u "$(id -u)" -f "^weston .*--socket=waydroid" >/dev/null; then
         say "Android is already open."
         exit 0
       fi
@@ -77,7 +77,7 @@ let
     runtimeInputs = [ pkgs.procps ];
     text = ''
       waydroid session stop >/dev/null 2>&1 || true
-      pkill -u "$(id -u)" -f "weston.*--socket=waydroid" || true
+      pkill -u "$(id -u)" -f "^weston .*--socket=waydroid" || true
       echo "Android is stopped."
       if command -v spd-say >/dev/null 2>&1; then spd-say "Android is stopped." || true; fi
     '';

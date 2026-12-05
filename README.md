@@ -80,6 +80,14 @@ and reopen Android.
 - Termux and its SSH setup are not installed.
 - Android does not start by itself at login. Use android-start.
 
+## Tested
+
+On 5 December 2026, on a Sona computer with Intel graphics and Linux 7.3:
+Android 17 (LineageOS 24 with Google Play) started, can run ARM apps,
+eSpeak and BackTalk installed, and BackTalk was turned on with eSpeak as its
+voice. Not tested yet: AMD or NVIDIA graphics, the VANILLA image, and
+signing in to Google Play.
+
 ## Thanks
 
 - NashCentral, for the original accessible installer.

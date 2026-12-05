@@ -131,6 +131,9 @@ else
   fi
   waydroid init -f -c "$ota/system" -v "$ota/vendor" -r lineage -s "$image"
 fi
+# Restarting Waydroid ends any Android session, so close the Android window
+# first. Then step 3 opens a fresh one.
+as_user android-stop >/dev/null 2>&1 || true
 systemctl restart waydroid-container
 
 # ---- 3. Start Android --------------------------------------------------------
