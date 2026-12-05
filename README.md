@@ -1,0 +1,82 @@
+# Accessible Waydroid for Sona and NixOS
+
+This puts Android 17 on a Sona or NixOS computer. Android runs in a window on
+the desktop and talks: BackTalk, an open-source copy of Google's TalkBack, is
+the screen reader, and eSpeak is its voice.
+
+It is based on the Accessible waydroid installer from
+[NashCentral](https://nashcentral.duckdns.org/projects.html), which sets up
+Android 13 on Arch-based systems. This version is rewritten for NixOS and
+moves to Android 17.
+
+## What you need
+
+- A Sona computer, or NixOS with an X11 or Wayland desktop.
+- An Intel or AMD processor (x86_64) with graphics that work in Linux.
+- About 8 GB of free disk space and an internet connection.
+
+## Installing
+
+Download this folder, then in a terminal, in the folder, run:
+
+    sudo bash install-android.sh
+
+It speaks each of its 4 steps. All together it can take 10 to 20 minutes,
+mostly downloading.
+
+1. It copies waydroid.nix to /etc/nixos, adds it to configuration.nix and
+   rebuilds the system.
+2. It downloads Android 17, with Google Play, from the
+   [WayDroid-ATV](https://github.com/WayDroid-ATV/waydroid-builds) project.
+   Those builds already translate apps made for phone processors (ARM).
+3. It starts Android in a window.
+4. It installs eSpeak from F-Droid and
+   [BackTalk](https://github.com/trypsynth/backtalk), then turns BackTalk on
+   with eSpeak as its voice.
+
+You can run it again at any time. Steps that are already done are skipped.
+
+If you do not want any Google apps, use this instead:
+
+    sudo ANDROID_IMAGE=VANILLA bash install-android.sh
+
+## Using Android
+
+- To open Android, type android-start, or pick Android in the System Tools
+  menu. It says "Android is ready" when it has finished starting.
+- To close it, close its window, or type android-stop.
+- While the Android window has the keyboard, BackTalk talks. Tab, the arrow
+  keys and Enter move around most Android screens. BackTalk's own keyboard
+  shortcuts are in its settings, under Keyboard shortcuts.
+
+## Google Play
+
+Sign in with your Google account in the Play Store. If Google Play says the
+device is not certified, the installer saved a number in
+google-device-id.txt. Register that number at
+<https://www.google.com/android/uncertified>, wait a few minutes, then close
+and reopen Android.
+
+## Taking it out again
+
+1. Remove the line ./waydroid.nix from /etc/nixos/configuration.nix.
+2. Rebuild with: sudo nixos-rebuild switch (on Sona: sudo nixos-rebuild switch --flake /etc/nixos#sona)
+3. Delete Android and its apps with:
+   sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix
+
+## How it differs from the NashCentral installer
+
+- Android 17 instead of Android 13.
+- Written for NixOS: Waydroid is turned on in the system settings instead of
+  installed with a package manager.
+- No extra ARM translation is added, because the Android 17 builds have it.
+- The device is not made to look like a Samsung phone.
+- Termux and its SSH setup are not installed.
+- Android does not start by itself at login. Use android-start.
+
+## Thanks
+
+- NashCentral, for the original accessible installer.
+- WayDroid-ATV, for the Android 17 builds. Please link to their project
+  instead of copying their builds.
+- The Waydroid, BackTalk and eSpeak projects.
