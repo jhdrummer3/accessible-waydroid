@@ -52,7 +52,7 @@ home="$(getent passwd "$user" | cut -d: -f6)"
 # Programs started for the user must reach their desktop, so borrow the
 # display and session settings from a program already running there.
 session_pid=""
-for pid in $(pgrep -u "$uid" -x mate-session || true) $(pgrep -u "$uid" || true); do
+for pid in $(pgrep -u "$uid" -f mate-session || true) $(pgrep -u "$uid" || true); do
   if grep -qz '^DISPLAY=' "/proc/$pid/environ" 2>/dev/null; then
     session_pid="$pid"
     break
