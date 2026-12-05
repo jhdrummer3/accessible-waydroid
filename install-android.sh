@@ -176,39 +176,63 @@ chmod 644 "$tmp"/*.apk
 
 packages() { ashell pm list packages | sed -n 's/^package://p'; }
 
-# Install an app unless a package matching $2 is already there.
-install_apk() {
-  local list
-  list="$(packages)"
-  if grep -qi "$2" <<<"$list"; then
-    return 0
+# Google's setup screens ("Hi there") wait for someone who can see them,
+# and until setup is done Google Play Protect refuses every app that does
+# not come from the Play Store. So mark setup as done and close the setup
+# screens. You can add your Google account later in the Play Store.
+ashell settings put global device_provisioned 1
+ashell settings put secure user_setup_complete 1
+for wizard in $(packages | grep -i setupwizard || true); do
+  ashell pm disable-user --user 0 "$wizard" >/dev/null
+done
+ashell am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null
+sleep 3
+
+# Play Protect's app check is switched off while the two apps install,
+# then put back the way it was.
+old_verifier="$(ashell settings get global package_verifier_enable)"
+old_adb_verify="$(ashell settings get global verifier_verify_adb_installs)"
+ashell settings put global package_verifier_enable 0
+ashell settings put global verifier_verify_adb_installs 0
+put_back() {  # setting name, old value ("null" means it was not set)
+  if [ "$2" = null ] || [ -z "$2" ]; then
+    ashell settings delete global "$1" >/dev/null
+  else
+    ashell settings put global "$1" "$2"
   fi
-  as_user waydroid app install "$1" || true
-  sleep 5
-  list="$(packages)"
-  if ! grep -qi "$2" <<<"$list"; then
-    # Second way: copy the app into Android and install it from there.
-    local inside="$home/.local/share/waydroid/data/local/tmp"
-    if [ -d "$inside" ]; then
-      cp "$1" "$inside/install.apk"
-      chmod 644 "$inside/install.apk"
-      ashell pm install /data/local/tmp/install.apk || true
-      rm -f "$inside/install.apk"
-    fi
-  fi
-  list="$(packages)"
-  grep -qi "$2" <<<"$list"
 }
 
-install_apk "$tmp/espeak.apk" '^com\.reecedunn\.espeak$' || {
-  echo "The eSpeak voice did not install. Stopping here."
-  exit 1
+# Install an app from a file, unless package $2 is already there.
+inside="$home/.local/share/waydroid/data/local/tmp"
+install_apk() {
+  local list result
+  list="$(packages)"
+  if grep -qx "$2" <<<"$list"; then
+    echo "$2 is already installed."
+    return 0
+  fi
+  cp "$1" "$inside/install.apk"
+  chmod 644 "$inside/install.apk"
+  result="$(ashell pm install -r -g /data/local/tmp/install.apk)"
+  rm -f "$inside/install.apk"
+  echo "Installing $2: $result"
+  list="$(packages)"
+  grep -qx "$2" <<<"$list"
 }
-install_apk "$tmp/backtalk.apk" 'backtalk' || {
-  echo "BackTalk did not install. Stopping here."
+
+espeak_ok=1
+install_apk "$tmp/espeak.apk" com.reecedunn.espeak || espeak_ok=""
+bt_pkg=com.android.talkback
+bt_ok=1
+install_apk "$tmp/backtalk.apk" "$bt_pkg" || bt_ok=""
+put_back package_verifier_enable "$old_verifier"
+put_back verifier_verify_adb_installs "$old_adb_verify"
+if [ -z "$espeak_ok" ] || [ -z "$bt_ok" ]; then
+  [ -n "$espeak_ok" ] || echo "The eSpeak voice did not install."
+  [ -n "$bt_ok" ] || echo "BackTalk did not install."
+  say "An app did not install. The reason is in the terminal."
   exit 1
-}
-bt_pkg="$(packages | grep -i backtalk | head -n 1 || true)"
+fi
 bt_service="$(ashell dumpsys package "$bt_pkg" \
   | grep -o "$bt_pkg/[A-Za-z0-9_.]*TalkBackService" | head -n 1 || true)"
 bt_service="${bt_service:-$bt_pkg/com.google.android.marvin.talkback.TalkBackService}"

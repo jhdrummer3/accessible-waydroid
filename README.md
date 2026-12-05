@@ -51,6 +51,12 @@ If you do not want any Google apps, use this instead:
 
 ## Google Play
 
+Android's first-time setup screens ("Hi there") need someone who can see
+them, and until they are finished Google Play Protect refuses apps that do
+not come from the Play Store. So the installer marks setup as done and
+closes those screens. It switches Play Protect's app check off only while
+eSpeak and BackTalk install, then puts it back the way it was.
+
 Sign in with your Google account in the Play Store. If Google Play says the
 device is not certified, the installer saved a number in
 google-device-id.txt. Register that number at
