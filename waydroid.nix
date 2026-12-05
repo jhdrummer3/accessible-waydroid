@@ -96,6 +96,11 @@ in
   # The Waydroid container service and the Android kernel parts it needs.
   virtualisation.waydroid.enable = true;
 
+  # Android's network is set up with nftables. The other choice, the old
+  # "legacy" iptables, is missing from new kernels (7.3 and later), and
+  # Android then cannot start at all.
+  virtualisation.waydroid.package = pkgs.waydroid-nftables;
+
   environment.systemPackages = [
     pkgs.weston
     android-start

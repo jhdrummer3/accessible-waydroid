@@ -135,12 +135,21 @@ systemctl restart waydroid-container
 
 # ---- 3. Start Android --------------------------------------------------------
 say "Step 3 of 4: starting Android for the first time. A window will open. This can take a few minutes."
+log=/var/lib/waydroid/waydroid.log
+log_start="$(stat -c %s "$log" 2>/dev/null || echo 0)"
 as_user setsid -f android-start >/dev/null 2>&1 </dev/null
 booted=""
 for _ in $(seq 1 300); do
   if [ "$(ashell getprop sys.boot_completed)" = "1" ]; then
     booted=1
     break
+  fi
+  # Stop waiting as soon as Waydroid writes down that something failed.
+  if tail -c "+$((log_start + 1))" "$log" 2>/dev/null | grep -q -E 'Command failed|Traceback'; then
+    echo "Android could not start. The end of Waydroid's log, $log, says:"
+    tail -c "+$((log_start + 1))" "$log" | grep -v -E '^\s+(File |~|\^)' | tail -n 15
+    say "Android could not start. The reason is in the terminal."
+    exit 1
   fi
   sleep 2
 done
