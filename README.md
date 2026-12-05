@@ -35,6 +35,8 @@ mostly downloading.
    with eSpeak as its voice.
 
 You can run it again at any time. Steps that are already done are skipped.
+After step 1, the system keeps its own copy of the installer, so from then
+on `sudo android-setup` does the same from any folder.
 
 If you do not want any Google apps, use this instead:
 
@@ -43,7 +45,8 @@ If you do not want any Google apps, use this instead:
 ## Using Android
 
 - To open Android, type android-start, or pick Android in the System Tools
-  menu. It says "Android is ready" when it has finished starting.
+  menu. It says "Android is ready" when it has finished starting. If Android has not
+  been downloaded yet, it says to type `sudo android-setup`.
 - To close it, close its window, or type android-stop.
 - While the Android window has the keyboard, BackTalk talks. Tab, the arrow
   keys and Enter move around most Android screens. BackTalk's own keyboard
@@ -77,7 +80,7 @@ and reopen Android.
 1. Remove the line ./waydroid.nix from /etc/nixos/configuration.nix.
 2. Rebuild with: sudo nixos-rebuild switch (on Sona: sudo nixos-rebuild switch --flake /etc/nixos#sona)
 3. Delete Android and its apps with:
-   sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix
+   sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix /etc/nixos/install-android.sh /etc/nixos/user-guide.txt
 
 ## How it differs from the NashCentral installer
 

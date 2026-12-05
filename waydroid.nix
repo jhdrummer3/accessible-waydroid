@@ -7,13 +7,18 @@
 # This file adds:
 #   android-start   opens the Android window, and says when Android is ready
 #   android-stop    shuts Android down and closes its window
+#   android-setup   downloads Android and sets it up, or mends it:
+#                       sudo android-setup
+#                   (the installer, install-android.sh, kept with the system)
 #   "Android" in the System Tools menu, which runs android-start
 #
-# install-android.sh copies this file to /etc/nixos and adds it to the
-# imports in configuration.nix. To take it out again, remove the line
-# ./waydroid.nix from configuration.nix and rebuild.
+# install-android.sh copies this file to /etc/nixos, with install-android.sh
+# and the guide, user-guide.txt, which it needs next to it, and adds it to
+# the imports in configuration.nix. (A Sona disc with Android on it adds it
+# in flake.nix instead.) To take it out again, remove the line
+# ./waydroid.nix and rebuild.
 
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   android-start = pkgs.writeShellApplication {
@@ -24,6 +29,12 @@ let
         echo "$1"
         if command -v spd-say >/dev/null 2>&1; then spd-say "$1" || true; fi
       }
+
+      # Android itself comes from android-setup. Until then, say so.
+      if [ ! -f /var/lib/waydroid/waydroid.cfg ]; then
+        say "Android is not set up yet. In a terminal, type: sudo android-setup. It downloads Android, about 1.7 gigabytes, and sets up the BackTalk screen reader."
+        exit 1
+      fi
 
       runtime="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
       export XDG_RUNTIME_DIR="$runtime"
@@ -83,6 +94,22 @@ let
     '';
   };
 
+  # The installer, with the files it reads, as the system's own command.
+  android-setup = pkgs.runCommand "android-setup" { } ''
+    dir=$out/share/accessible-waydroid
+    install -Dm644 ${./waydroid.nix} $dir/waydroid.nix
+    install -Dm755 ${./install-android.sh} $dir/install-android.sh
+    ${lib.optionalString (builtins.pathExists ./user-guide.txt)
+      "install -Dm644 ${./user-guide.txt} $dir/user-guide.txt"}
+    mkdir -p $out/bin
+    cat > $out/bin/android-setup <<EOF
+    #!${pkgs.runtimeShell}
+    export SETUP_COMMAND=android-setup
+    exec ${pkgs.bash}/bin/bash $dir/install-android.sh "\$@"
+    EOF
+    chmod +x $out/bin/android-setup
+  '';
+
   android-menu-entry = pkgs.makeDesktopItem {
     name = "android";
     desktopName = "Android";
@@ -105,6 +132,7 @@ in
     pkgs.weston
     android-start
     android-stop
+    android-setup
     android-menu-entry
   ];
 }

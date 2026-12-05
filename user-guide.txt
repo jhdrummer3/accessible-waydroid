@@ -73,6 +73,9 @@ in the same terminal with Ctrl+Shift+T.
 If Android is already on, android-start only says "Android is already
 open." It never starts a second copy.
 
+If Android has not been downloaded yet, android-start says so, and
+tells you to type sudo android-setup (Part 11).
+
 
 Part 2: Turning Android off (power off)
 
@@ -461,14 +464,16 @@ new version and install it:
 If there is a new version, it downloads it, about 1.7 gigabytes.
 Your apps and settings are kept.
 
-To repair the setup, run the installer again. It skips the steps that
-are already done and fixes the rest. It also installs eSpeak and
-BackTalk again if they are missing, and turns BackTalk on:
+To set Android up for the first time, or to repair it, type:
 
-In the folder with install-android.sh, for example:
+    sudo android-setup
 
-    cd ~/Downloads/accessible-waydroid
-    sudo bash install-android.sh
+That is the installer, kept with the system. It skips the steps that
+are already done and fixes the rest: it downloads Android if it is not
+there yet, installs eSpeak and BackTalk again if they are missing, and
+turns BackTalk on. (Before Waydroid is on, run the installer from its
+own folder instead: cd ~/Downloads/accessible-waydroid, then sudo bash
+install-android.sh.)
 
 
 Part 12: When something goes wrong
@@ -507,9 +512,12 @@ When you ask someone for help, send them android-log.txt.
 
 Part 13: Every Waydroid command, A to Z
 
-Sona's two commands, the ones you need day to day:
+This setup's own commands. The first two are the ones you need day to
+day:
 - android-start: turn Android on and open its window.
 - android-stop: turn Android off and close its window.
+- android-setup: download Android and set it up, or repair it. Needs
+  sudo (Part 11).
 
 Waydroid's own commands. The ones marked "needs sudo" must be typed
 with sudo in front, and ask for your password. Words in capitals are
@@ -572,7 +580,8 @@ This deletes Android with all its apps, files and accounts.
     sudo pluma /etc/nixos/configuration.nix
 
    Find the line ./waydroid.nix, delete it, save with Ctrl+S, and
-   close Pluma.
+   close Pluma. (On a computer installed from a Sona disc with Android
+   on it, the line is in /etc/nixos/flake.nix instead.)
 
 2. Rebuild the system. On Sona:
 
@@ -584,7 +593,7 @@ This deletes Android with all its apps, files and accounts.
 
 3. Delete Android and everything in it:
 
-    sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix
+    sudo rm -rf /var/lib/waydroid ~/.local/share/waydroid /etc/nixos/waydroid.nix /etc/nixos/install-android.sh /etc/nixos/user-guide.txt
 
 To put it back later, run the installer again (Part 11).
 

@@ -19,6 +19,9 @@
 #
 # Run it from your own account, in the folder it is in:
 #     sudo bash install-android.sh
+# Once step 1 is done, the system keeps a copy of it, so from then on this
+# works from anywhere:
+#     sudo android-setup
 # It is safe to run again: steps that are already done are skipped.
 #
 # Settings you can put in front of the command, for example
@@ -42,7 +45,7 @@ esac
 
 if [ "$(id -u)" -ne 0 ] || [ -z "${SUDO_USER:-}" ] || [ "$SUDO_USER" = root ]; then
   echo "Please run this with sudo from your own account:"
-  echo "    sudo bash $0"
+  echo "    sudo ${SETUP_COMMAND:-bash $0}"
   exit 1
 fi
 user="$SUDO_USER"
@@ -88,13 +91,27 @@ ashell() {
 }
 
 # ---- 1. Turn on Waydroid ---------------------------------------------------
+# waydroid.nix needs install-android.sh (and the guide, user-guide.txt) next
+# to it in /etc/nixos: the system keeps a copy of them, as android-setup.
+same() { cmp -s "$here/$1" "/etc/nixos/$1"; }
+if command -v android-start >/dev/null 2>&1 \
+   && systemctl cat waydroid-container.service >/dev/null 2>&1 \
+   && same waydroid.nix && same install-android.sh; then
+  # Already on, from these same files: this run did it before, or the
+  # computer was installed from a Sona disc with Android on it.
+  echo "Waydroid is already on."
+else
 say "Step 1 of 4: turning on Waydroid. Rebuilding the system can take a few minutes."
 config=/etc/nixos/configuration.nix
-install -m 644 "$here/waydroid.nix" /etc/nixos/waydroid.nix
-if ! grep -q '\./waydroid\.nix' "$config"; then
+install -m 644 "$here/waydroid.nix" "$here/install-android.sh" /etc/nixos/
+if [ -f "$here/user-guide.txt" ]; then
+  install -m 644 "$here/user-guide.txt" /etc/nixos/
+fi
+# (A Sona disc with Android on it adds ./waydroid.nix in flake.nix instead.)
+if ! grep -q '\./waydroid\.nix' "$config" /etc/nixos/flake.nix 2>/dev/null; then
   sed -i 's|^\( *\)\./hardware-configuration\.nix|&\n\1./waydroid.nix|' "$config"
 fi
-if ! grep -q '\./waydroid\.nix' "$config"; then
+if ! grep -q '\./waydroid\.nix' "$config" /etc/nixos/flake.nix 2>/dev/null; then
   echo "Could not add ./waydroid.nix to the imports in $config."
   echo "Add it by hand next to ./hardware-configuration.nix, then run this again."
   exit 1
@@ -114,6 +131,7 @@ if [ -e /etc/nixos/flake.nix ]; then
   nixos-rebuild switch --flake "/etc/nixos#$name"
 else
   nixos-rebuild switch
+fi
 fi
 export PATH="/run/current-system/sw/bin:/run/wrappers/bin:$PATH"
 
@@ -276,12 +294,23 @@ if [ "$image" = GAPPS ]; then
   gsf_id="$(ashell sqlite3 /data/data/com.google.android.gsf/databases/gservices.db \
     "\"select value from main where name='android_id';\"" 2>/dev/null || true)"
   if [ -n "$gsf_id" ]; then
-    echo "$gsf_id" > "$here/google-device-id.txt"
-    chown "$user": "$here/google-device-id.txt"
+    # In this folder, or (run as android-setup, from the system's own
+    # copy, which can't be changed) in the home folder.
+    id_file="$here/google-device-id.txt"
+    [ -w "$here" ] || id_file="$home/google-device-id.txt"
+    echo "$gsf_id" > "$id_file"
+    chown "$user": "$id_file"
     echo "If Google Play says this device is not certified, register this number at"
     echo "https://www.google.com/android/uncertified and restart Android:"
-    echo "    $gsf_id   (also saved in $here/google-device-id.txt)"
+    echo "    $gsf_id   (also saved in $id_file)"
   fi
+fi
+
+# The guide, on the Desktop, unless one is there already.
+guide="$home/Desktop/Waydroid - read me.txt"
+if [ -f "$here/user-guide.txt" ] && [ -d "$home/Desktop" ] && [ ! -e "$guide" ]; then
+  install -m 644 -o "$user" "$here/user-guide.txt" "$guide"
+  echo "The guide is on the Desktop: Waydroid - read me.txt"
 fi
 
 if [ "$enabled" = "$bt_service" ] && [ "$running" -gt 0 ]; then
